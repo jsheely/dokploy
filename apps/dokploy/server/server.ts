@@ -46,6 +46,23 @@ void app.prepare().then(async () => {
 			handle(req, res);
 		});
 
+		// In dev, forward Next.js HMR (Fast Refresh) websocket upgrades to Next.
+		// The custom WebSocket handlers below each ignore "/_next/webpack-hmr",
+		// so without this nobody handles the HMR upgrade: the socket fails and the
+		// browser periodically does a full page reload to recover (closing dialogs).
+		if (dev) {
+			const upgradeHandler = app.getUpgradeHandler();
+			server.on("upgrade", (req, socket, head) => {
+				const { pathname } = new URL(
+					req.url || "",
+					`http://${req.headers.host}`,
+				);
+				if (pathname === "/_next/webpack-hmr") {
+					upgradeHandler(req, socket, head);
+				}
+			});
+		}
+
 		// WEBSOCKET
 		setupDrawerLogsWebSocketServer(server);
 		setupDeploymentLogsWebSocketServer(server);
