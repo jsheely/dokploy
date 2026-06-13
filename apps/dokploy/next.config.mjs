@@ -3,9 +3,18 @@
  * for Docker builds.
  */
 
+// Hosts allowed to load Next.js dev resources (/_next/*, HMR websocket).
+// Next 16 blocks cross-origin dev requests by default, allowing only localhost.
+// Set ALLOWED_DEV_ORIGINS (comma-separated) to develop via a LAN hostname/IP.
+const allowedDevOrigins = (process.env.ALLOWED_DEV_ORIGINS ?? "")
+	.split(",")
+	.map((origin) => origin.trim())
+	.filter(Boolean);
+
 /** @type {import("next").NextConfig} */
 const nextConfig = {
 	reactStrictMode: true,
+	...(allowedDevOrigins.length > 0 ? { allowedDevOrigins } : {}),
 	typescript: {
 		ignoreBuildErrors: true,
 	},
